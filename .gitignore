@@ -1,0 +1,14 @@
+# Editor / system
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Saves generated when running with unusual configurations
+world.sav
+settings.ini
+*.log
+# Native build packages and Python caches (submodules have their own ignores).
+/dist/
+/native-build/
+__pycache__/
+*.pyc
