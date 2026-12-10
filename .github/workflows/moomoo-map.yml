@@ -1,0 +1,14 @@
+name: MooMoo map checks
+on:
+  push:
+  pull_request:
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - run: python3 -m py_compile scripts/prepare_native.py
+      - run: |
+          for file in mods/moomoo_mapgen/*.lua scripts/moomoo_fauna.lua; do luac -p "$file"; done
+          lua tests/mapgen_layout.lua

@@ -141,10 +141,17 @@ def prepare(engine, game, android=False, build_number=1, check=False):
     changed[combat] = replace_once(combat.read_text(encoding="utf-8"),
         'elseif (self.type == "monster" or self._aggro) then',
         'elseif (self.type == "monster" or self._aggro or (mcl_mobs.moomoo_hostile and mcl_mobs.moomoo_hostile[self.name])) then')
+    # Keep hostile wildlife from targeting players in the starter area.
+    changed[combat] = replace_once(changed[combat],
+        'function mob_class:do_attack(object)\n',
+        'function mob_class:do_attack(object)\n\tif mcl_mobs.moomoo_hostile and mcl_mobs.moomoo_hostile[self.name] and mcl_mobs.moomoo_safe and object:is_player() and mcl_mobs.moomoo_safe(object:get_pos()) then return end\n')
+    changed[combat] = replace_once(changed[combat],
+        'function mob_class:do_states_attack(dtime)\n',
+        'function mob_class:do_states_attack(dtime)\n\tif self.attack and self.attack:is_player() and mcl_mobs.moomoo_hostile and mcl_mobs.moomoo_hostile[self.name] and mcl_mobs.moomoo_safe and mcl_mobs.moomoo_safe(self.attack:get_pos()) then clear_aggro(self); return end\n')
     # Install the custom world generator from our repository, not upstream.
     mapgen_source = Path(__file__).resolve().parent.parent / "mods/moomoo_mapgen"
     mapgen_target = game / "mods/MAPGEN/moomoo_mapgen"
-    for filename in ("mod.conf", "init.lua", "layout.lua"):
+    for filename in ("mod.conf", "init.lua", "layout.lua", "resources.lua", "regrowth.lua", "bush.lua"):
         changed[mapgen_target / filename] = (mapgen_source / filename).read_text(encoding="utf-8")
     game_conf = game / "game.conf"
     game_settings = game_conf.read_text(encoding="utf-8")
