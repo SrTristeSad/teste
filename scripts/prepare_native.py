@@ -135,6 +135,12 @@ def prepare(engine, game, android=False, build_number=1, check=False):
         'if ent.type ~= "monster" then\n\t\tent.owner = ""\n\t\tent.tamed = false\n\tend')
     original = original.replace("Animals will spawn tamed, unless you hold down the sneak key while placing.", "Animals remain wild.")
     changed[fauna] = original + marker + policy
+    # Allow the selected wild animals to acquire player targets without
+    # classifying them as monsters (which changes spawning and despawning).
+    combat = game / "mods/ENTITIES/mcl_mobs/combat.lua"
+    changed[combat] = replace_once(combat.read_text(encoding="utf-8"),
+        'elseif (self.type == "monster" or self._aggro) then',
+        'elseif (self.type == "monster" or self._aggro or (mcl_mobs.moomoo_hostile and mcl_mobs.moomoo_hostile[self.name])) then')
     # Check every pinned anchor before writing anything. --check is useful when
     # reviewing an upstream update and leaves the source tree untouched.
     if not check:
