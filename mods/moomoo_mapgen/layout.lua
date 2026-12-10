@@ -40,9 +40,9 @@ function M.column(x,z)
     else biome="plains" end
     local height=2+math.floor(M.noise(x,z,40,4)*3)
     if biome=="snow" then height=height+math.floor(M.noise(x,z,30,5)*8) end
-    -- Level both river banks for 24 blocks beyond the water.
-    if z>=-32 and z<=31 then height=1 end
     if x*x+(z-40)^2<100 then biome="plains"; height=3 end
+    -- Riverbank height has priority over the edge of the spawn plateau.
+    if z>=-32 and z<=31 then height=1 end
     return biome,height,nil
 end
 return M
