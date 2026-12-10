@@ -123,6 +123,13 @@ def prepare(engine, game, android=False, build_number=1, check=False):
         for old, new in replacements:
             updated = replace_once(updated, old, new)
         changed[path] = updated
+    # Apply the independent game policy to the pinned VoxeLibre checkout.
+    fauna = game / "mods/ENTITIES/mcl_mobs/init.lua"
+    policy = (Path(__file__).resolve().parent / "moomoo_fauna.lua").read_text(encoding="utf-8")
+    original = fauna.read_text(encoding="utf-8")
+    marker = "\n-- BEGIN MOOMOO FAUNA POLICY\n"
+    original = original.split(marker, 1)[0].rstrip() + "\n"
+    changed[fauna] = original + marker + policy
     # Check every pinned anchor before writing anything. --check is useful when
     # reviewing an upstream update and leaves the source tree untouched.
     if not check:
