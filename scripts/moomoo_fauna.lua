@@ -132,6 +132,19 @@ end
 
 function mcl_mobs:spawn_setup(def)
     if not allowed[def.name] then return end
+    if minetest.get_mapgen_setting("mg_name") == "singlenode" then
+        local habitats = {
+            ["mobs_mc:pig"]={"Plains","Forest"},
+            ["mobs_mc:cow"]={"Plains","Forest"},
+            ["mobs_mc:wolf"]={"Forest","ColdTaiga"},
+            ["mobs_mc:cod"]={"MooRiver"},
+            ["mobs_mc:salmon"]={"MooRiver"},
+            ["mobs_mc:tropical_fish"]={"MooRiver"},
+        }
+        def.biomes=habitats[def.name] or def.biomes
+        def.biomes_lookup=nil
+        if def.type_of_spawning=="water" then def.min_height=-5; def.max_height=0 end
+    end
     local fox = def.name == "mobs_mc:wolf" and table.copy(def) or nil
     local bull = def.name == "mobs_mc:cow" and table.copy(def) or nil
     spawn(self, def)
@@ -143,6 +156,11 @@ function mcl_mobs:spawn_setup(def)
     end
     if fox then
         fox.name = "mobs_mc:fox"
+        if minetest.get_mapgen_setting("mg_name")=="singlenode" then
+            fox.biomes={"Plains","Forest","ColdTaiga"}
+            fox.biomes_lookup=nil
+            fox.min_height=1
+        end
         fox.chance = 160
         fox.aoc = 3
         spawn(self, fox)

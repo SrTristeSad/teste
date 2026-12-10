@@ -141,6 +141,18 @@ def prepare(engine, game, android=False, build_number=1, check=False):
     changed[combat] = replace_once(combat.read_text(encoding="utf-8"),
         'elseif (self.type == "monster" or self._aggro) then',
         'elseif (self.type == "monster" or self._aggro or (mcl_mobs.moomoo_hostile and mcl_mobs.moomoo_hostile[self.name])) then')
+    # Install the custom world generator from our repository, not upstream.
+    mapgen_source = Path(__file__).resolve().parent.parent / "mods/moomoo_mapgen"
+    mapgen_target = game / "mods/MAPGEN/moomoo_mapgen"
+    for filename in ("mod.conf", "init.lua", "layout.lua"):
+        changed[mapgen_target / filename] = (mapgen_source / filename).read_text(encoding="utf-8")
+    game_conf = game / "game.conf"
+    game_settings = game_conf.read_text(encoding="utf-8")
+    game_settings = re.sub(r"(?m)^disallowed_mapgens\s*=.*$", "disallowed_mapgens = v5, v6, v7, flat, fractal, valleys, carpathian", game_settings)
+    changed[game_conf] = game_settings
+    defaults = game / "minetest.conf"
+    original_defaults = defaults.read_text(encoding="utf-8").split("\n# BEGIN MOOMOO MAP\n", 1)[0]
+    changed[defaults] = original_defaults.rstrip() + "\n# BEGIN MOOMOO MAP\nmg_name = singlenode\nmapgen_limit = 320\nmg_flags = nocaves,nodungeons,nodecorations,noores\nwater_level = 0\nstatic_spawnpoint = (0, 4, 40)\ntime_speed = 288\n"
     # Check every pinned anchor before writing anything. --check is useful when
     # reviewing an upstream update and leaves the source tree untouched.
     if not check:
@@ -161,6 +173,7 @@ def prepare(engine, game, android=False, build_number=1, check=False):
             "APK debug: compilacao de teste, sem assinatura estavel de distribuicao.\n"
         )
         for path, updated in changed.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(updated, encoding="utf-8")
     print("Checked" if check else "Prepared", "Base3D C++ source", ENGINE_REV)
 
