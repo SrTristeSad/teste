@@ -129,6 +129,11 @@ def prepare(engine, game, android=False, build_number=1, check=False):
     original = fauna.read_text(encoding="utf-8")
     marker = "\n-- BEGIN MOOMOO FAUNA POLICY\n"
     original = original.split(marker, 1)[0].rstrip() + "\n"
+    # Spawn eggs must not give animals an owner, even in creative mode.
+    original = replace_once(original,
+        'if ent.type ~= "monster" and not placer:get_player_control().sneak then\n\t\tent.owner = placer:get_player_name()\n\t\tent.tamed = true\n\tend',
+        'if ent.type ~= "monster" then\n\t\tent.owner = ""\n\t\tent.tamed = false\n\tend')
+    original = original.replace("Animals will spawn tamed, unless you hold down the sneak key while placing.", "Animals remain wild.")
     changed[fauna] = original + marker + policy
     # Check every pinned anchor before writing anything. --check is useful when
     # reviewing an upstream update and leaves the source tree untouched.

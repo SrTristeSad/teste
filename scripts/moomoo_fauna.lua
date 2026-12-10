@@ -3,7 +3,6 @@ local allowed = {
     ["mobs_mc:pig"] = true,
     ["mobs_mc:cow"] = true,
     ["mobs_mc:wolf"] = true,
-    ["mobs_mc:dog"] = true, -- tamed wolf
     ["mobs_mc:fox"] = true,
     ["mobs_mc:cod"] = true,
     ["mobs_mc:salmon"] = true,
@@ -16,6 +15,34 @@ local egg = mcl_mobs.register_egg
 function mcl_mobs.register_mob(name, def)
     -- Copy before upstream registration mutates the definition.
     local fox = name == "mobs_mc:wolf" and table.copy(def) or nil
+    if allowed[name] then
+        -- Preserve feeding/breeding and milk, not ownership or mounts.
+        if name == "mobs_mc:wolf" then
+            def.on_rightclick = nil
+            def.follow = nil
+        elseif name == "mobs_mc:pig" then
+            def.on_rightclick = function(self, clicker)
+                if clicker and clicker:is_player() then
+                    self:feed_tame(clicker, 1, true, false)
+                end
+            end
+            def.on_breed = function(parent1)
+                mcl_mobs.spawn_child(parent1.object:get_pos(), parent1.name)
+                return false
+            end
+            def.after_activate = nil
+        end
+        local previous = def.after_activate
+        def.after_activate = function(self, ...)
+            self.owner = ""
+            self.tamed = false
+            if name == "mobs_mc:pig" then
+                self.saddle = nil
+                self.driver = nil
+            end
+            if previous then previous(self, ...) end
+        end
+    end
     register(name, def)
     if not allowed[name] then
         -- Keep compatibility registrations for recipes and old saves, but
@@ -43,6 +70,7 @@ function mcl_mobs.register_mob(name, def)
         fox.attack_animals = false
         fox.specific_attack = nil
         fox.on_rightclick = nil
+        fox.after_activate = function(self) self.owner = ""; self.tamed = false end
         fox.follow = nil
         fox.sounds = {}
         fox.walk_velocity = 2.5
