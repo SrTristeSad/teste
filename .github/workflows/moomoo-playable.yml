@@ -1,0 +1,75 @@
+name: MooMoo playable Windows alpha
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mods/**'
+      - 'scripts/**'
+      - 'configs/**'
+      - 'tests/runtime/**'
+      - '.github/workflows/moomoo-playable.yml'
+permissions:
+  contents: read
+jobs:
+  windows-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Prepare pinned sources
+        run: |
+          python3 scripts/prepare_native.py --check
+          python3 scripts/prepare_native.py
+      - name: Download verified official Windows engine
+        run: |
+          curl --fail --location --retry 3 -o /tmp/luanti-win64.zip https://github.com/luanti-org/luanti/releases/download/5.18.0/luanti-5.18.0-win64.zip
+          echo "bebce52b58555d8208bf16767d0717788479fef23c35ec8d7bf287774d641835  /tmp/luanti-win64.zip" | sha256sum --check
+      - name: Package game and launcher
+        run: |
+          python3 scripts/package_voxelibre.py --engine-zip /tmp/luanti-win64.zip --game games/voxelibre --output dist/MooMoo3D-Windows --engine-version 5.18.0 --game-revision "$(git -C games/voxelibre rev-parse HEAD)" --profile configs/base3d.conf
+          test -f dist/MooMoo3D-Windows/JOGAR-MOOMOO.bat
+          test -f dist/MooMoo3D-Windows/games/voxelibre/mods/MAPGEN/moomoo_mapgen/underground.lua
+          python3 -c 'import json,os,pathlib; p=pathlib.Path("dist/MooMoo3D-Windows/BUILD_MANIFEST.json"); m=json.loads(p.read_text()); m.update(project_source="https://github.com/SrTristeSad/teste",project_revision=os.environ["GITHUB_SHA"]); p.write_text(json.dumps(m,indent=2)+"\n")'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MooMoo3D-Windows-x64
+          path: dist/MooMoo3D-Windows/
+          if-no-files-found: error
+          retention-days: 30
+  native-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Prepare sources
+        run: python3 scripts/prepare_native.py
+      - name: Install native dependencies
+        run: |
+          cd engine/luanti
+          source util/ci/common.sh
+          install_linux_deps libluajit-5.1-dev
+      - name: Build native server
+        run: |
+          cmake -S engine/luanti -B engine/luanti/build -DCMAKE_BUILD_TYPE=Release -DENABLE_LTO=OFF -DRUN_IN_PLACE=ON -DBUILD_CLIENT=OFF -DBUILD_SERVER=ON -DENABLE_UPDATE_CHECKER=OFF
+          cmake --build engine/luanti/build --parallel 2
+      - name: Generate a disposable world
+        run: |
+          mkdir -p smoke-world/worldmods/moomoo_smoke
+          cp tests/runtime/* smoke-world/worldmods/moomoo_smoke/
+          printf 'gameid = voxelibre\nbackend = sqlite3\nload_mod_moomoo_smoke = true\n' > smoke-world/world.mt
+          export LUANTI_GAME_PATH="$PWD/games"
+          timeout 240 engine/luanti/bin/luantiserver --world "$PWD/smoke-world" --gameid voxelibre --config "$PWD/configs/base3d.conf" --logfile "$PWD/moomoo-smoke.log"
+          grep -F MOOMOO_SMOKE_PASS moomoo-smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MooMoo-native-smoke-log
+          path: moomoo-smoke.log
+          if-no-files-found: warn

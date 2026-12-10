@@ -15,6 +15,13 @@ local names={air="air",stone="mcl_core:stone",dirt="mcl_core:dirt",grass="mcl_co
     diamond="mcl_core:stone_with_diamond",
     cactus="mcl_core:cactus",bush="moomoo_mapgen:fruit_bush"}
 minetest.register_on_mods_loaded(function()
+    -- The agreed floor is a hard world limit, including Creative mode.
+    local bedrock=minetest.registered_nodes["mcl_core:bedrock"]
+    local groups=table.copy(bedrock.groups)
+    groups.creative_breakable=nil
+    minetest.override_item("mcl_core:bedrock",{
+        groups=groups,diggable=false,can_dig=function() return false end,
+    })
     for k,v in pairs(names) do
         if minetest.registered_nodes[v] then C[k]=minetest.get_content_id(v)
         else error("MooMoo mapgen: missing node "..v) end

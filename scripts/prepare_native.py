@@ -12,7 +12,7 @@ BASE3D_VERSION = "0.1.0-alpha.2"
 # Above the 5.18.0 versionCode used by our first Android build. CI adds its
 # monotonically increasing workflow run number; a rerun keeps the same code.
 ANDROID_VERSION_BASE = 5180100
-PROJECT_URL = "https://github.com/SrTristeSad/base-3d-em-lua"
+PROJECT_URL = "https://github.com/SrTristeSad/teste"
 
 # Keep gamepad bindings while matching familiar desktop controls. Scancodes
 # come from the pinned Luanti/SDL input implementation, not legacy KEY_* names.

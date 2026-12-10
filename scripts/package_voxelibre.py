@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
-PROJECT_SOURCE = "https://github.com/SrTristeSad/base-3d-em-lua"
+PROJECT_SOURCE = "https://github.com/SrTristeSad/teste"
 ENGINE_SOURCE = "https://github.com/luanti-org/luanti"
 GAME_SOURCE = "https://github.com/VoxeLibre/VoxeLibre"
 
@@ -90,10 +90,10 @@ def package(archive: Path, game_dir: Path, out: Path, version: str, revision: st
         if is_native else "Luanti oficial pré-compilado"
     )
     instructions = (
-        "BASE3D / VOXELIBRE + LUANTI PARA WINDOWS 64-BIT\n\n"
+        "MOOMOO 3D - ALPHA PARA WINDOWS 64-BIT\n\n"
         "1. Extraia todos os arquivos do pacote.\n"
-        "2. Execute JOGAR-BASE3D.bat (JOGAR-VOXELIBRE.bat também funciona).\n"
-        "3. No menu local, selecione VoxeLibre e crie um mundo.\n"
+        "2. Execute JOGAR-MOOMOO.bat.\n"
+        "3. No menu local, selecione VoxeLibre e crie um mundo NOVO (singlenode).\n"
         "4. Para sobrevivência, deixe Criativo desmarcado e Dano ativado.\n"
         "   Para construir com materiais ilimitados, marque Criativo.\n"
         "5. Selecione o mundo e clique em Jogar.\n\n"
@@ -105,7 +105,7 @@ def package(archive: Path, game_dir: Path, out: Path, version: str, revision: st
         "de segurança e copie worlds/ e minetest.conf da versão anterior.\n"
         "O lançador preserva um minetest.conf existente. Não apague a versão\n"
         "antiga antes de conferir que os seus mundos abriram corretamente.\n\n"
-        "O pacote inclui o jogo upstream completo, sem remoção de mods.\n"
+        "O pacote inclui o jogo VoxeLibre com as modificações MooMoo de mapa e fauna.\n"
         "Mundos do protótipo LÖVR e de Minecraft não são convertidos\n"
         "automaticamente. VoxeLibre é um jogo independente.\n\n"
         f"Motor: {engine_description}, versão {version}.\n"
@@ -165,7 +165,7 @@ def package(archive: Path, game_dir: Path, out: Path, version: str, revision: st
         if profile_bytes is not None:
             (stage / "base3d-defaults.conf").write_bytes(profile_bytes)
         launcher = make_launcher(profile_bytes is not None).encode("utf-8")
-        for name in ("JOGAR-BASE3D.bat", "JOGAR-VOXELIBRE.bat"):
+        for name in ("JOGAR-MOOMOO.bat", "JOGAR-BASE3D.bat", "JOGAR-VOXELIBRE.bat"):
             (stage / name).write_bytes(launcher)
         (stage / "LEIA-ME-PRIMEIRO.txt").write_text(instructions, encoding="utf-8")
         (stage / "BUILD_MANIFEST.json").write_text(

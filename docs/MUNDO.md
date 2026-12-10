@@ -9,3 +9,5 @@ Arbustos nas planícies e florestas: clique direito para colher duas maçãs, re
 ## Subsolo e mineração
 
 Subsolo até Y=-64, com rocha indestrutível no fundo. Três níveis de galerias (Y aproximados -16, -34, -52), câmaras e conexões verticais, quatro entradas naturais inclinadas fora do rio, dos lagos e da região inicial. Camada rochosa preservada sob a água. Carvão, ferro, ouro e diamante em veios determinísticos; ouro abaixo de Y=-24 e diamante abaixo de Y=-44. Minérios subterrâneos não regeneram. Sem novos mobs, dungeons ou dimensões. Os testes de layout verificam entradas, profundidades, proteção da água e presença dos quatro minérios; ainda é necessário validar no motor. Criar mundo novo para receber toda a geração.
+
+Limite confirmado: Y=-64. A rocha do fundo não pode ser escavada nem no modo Criativo. O perfil Windows agora seleciona singlenode por padrão. Consulte o README para o pacote de teste e os relatórios de geração real.
