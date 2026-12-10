@@ -6,6 +6,7 @@ local path=minetest.get_modpath("moomoo_mapgen")
 local R=dofile(path.."/resources.lua")
 local U=dofile(path.."/underground.lua")
 dofile(path.."/bush.lua")
+dofile(path.."/environment.lua")
 local C={}
 local names={air="air",stone="mcl_core:stone",dirt="mcl_core:dirt",grass="mcl_core:dirt_with_grass",
     snowy="mcl_core:dirt_with_grass_snow",sand="mcl_core:sand",sandstone="mcl_core:sandstone",

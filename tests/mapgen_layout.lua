@@ -58,3 +58,11 @@ for x=-208,-200 do for z=-117,-107 do
 end end
 assert(mouths>0,"no surface entrance")
 print("Underground cave and ore checks passed")
+
+for x=M.min,M.max do
+    for z=-32,31 do
+        local b,h,w=M.column(x,z)
+        if b~="river" then assert(h==1 and w==nil,"uneven river bank") end
+    end
+end
+print("River banks verified")

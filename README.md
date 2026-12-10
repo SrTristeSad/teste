@@ -6,7 +6,7 @@ Base nativa Luanti C++ e VoxeLibre Lua com mapa procedural próprio, fauna selva
 
 Abra [Actions — MooMoo playable Windows alpha](https://github.com/SrTristeSad/teste/actions/workflows/moomoo-playable.yml), escolha uma execução concluída com o job windows-package aprovado e baixe o artefato MooMoo3D-Windows-x64. Extraia tudo e execute JOGAR-MOOMOO.bat. Crie um mundo novo com gerador singlenode e dano ativado.
 
-O pacote de teste usa o executável oficial Luanti 5.18.0 verificado por SHA256, com o jogo Lua preparado e o perfil MooMoo. Não é a recompilação personalizada C++ da Base3D. O job native-smoke compila o servidor fixado e testa geração real em mundo descartável.
+O pacote de teste usa o executável oficial Luanti 5.18.1 verificado por SHA256, com o jogo Lua preparado e o perfil MooMoo. Não é a recompilação personalizada C++ da Base3D. O job native-smoke compila o servidor fixado e testa geração real em mundo descartável.
 
 ## Código
 

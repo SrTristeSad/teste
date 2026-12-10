@@ -26,11 +26,11 @@ jobs:
           python3 scripts/prepare_native.py
       - name: Download verified official Windows engine
         run: |
-          curl --fail --location --retry 3 -o /tmp/luanti-win64.zip https://github.com/luanti-org/luanti/releases/download/5.18.0/luanti-5.18.0-win64.zip
-          echo "bebce52b58555d8208bf16767d0717788479fef23c35ec8d7bf287774d641835  /tmp/luanti-win64.zip" | sha256sum --check
+          curl --fail --location --retry 3 -o /tmp/luanti-win64.zip https://github.com/luanti-org/luanti/releases/download/5.18.1/luanti-5.18.1-win64.zip
+          echo "f83e985f3cad0ea69bc121086a15f2fdb726f282ff5e429fe998df91fa33d2fc  /tmp/luanti-win64.zip" | sha256sum --check
       - name: Package game and launcher
         run: |
-          python3 scripts/package_voxelibre.py --engine-zip /tmp/luanti-win64.zip --game games/voxelibre --output dist/MooMoo3D-Windows --engine-version 5.18.0 --game-revision "$(git -C games/voxelibre rev-parse HEAD)" --profile configs/base3d.conf
+          python3 scripts/package_voxelibre.py --engine-zip /tmp/luanti-win64.zip --game games/voxelibre --output dist/MooMoo3D-Windows --engine-version 5.18.1 --game-revision "$(git -C games/voxelibre rev-parse HEAD)" --profile configs/base3d.conf
           test -f dist/MooMoo3D-Windows/JOGAR-MOOMOO.bat
           test -f dist/MooMoo3D-Windows/games/voxelibre/mods/MAPGEN/moomoo_mapgen/underground.lua
           python3 -c 'import json,os,pathlib; p=pathlib.Path("dist/MooMoo3D-Windows/BUILD_MANIFEST.json"); m=json.loads(p.read_text()); m.update(project_source="https://github.com/SrTristeSad/teste",project_revision=os.environ["GITHUB_SHA"]); p.write_text(json.dumps(m,indent=2)+"\n")'
