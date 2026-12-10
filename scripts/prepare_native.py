@@ -151,7 +151,7 @@ def prepare(engine, game, android=False, build_number=1, check=False):
     # Install the custom world generator from our repository, not upstream.
     mapgen_source = Path(__file__).resolve().parent.parent / "mods/moomoo_mapgen"
     mapgen_target = game / "mods/MAPGEN/moomoo_mapgen"
-    for filename in ("mod.conf", "init.lua", "layout.lua", "resources.lua", "regrowth.lua", "bush.lua"):
+    for filename in ("mod.conf", "init.lua", "layout.lua", "resources.lua", "regrowth.lua", "bush.lua", "underground.lua"):
         changed[mapgen_target / filename] = (mapgen_source / filename).read_text(encoding="utf-8")
     game_conf = game / "game.conf"
     game_settings = game_conf.read_text(encoding="utf-8")

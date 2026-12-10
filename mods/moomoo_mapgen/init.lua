@@ -4,6 +4,7 @@ end
 local M=dofile(minetest.get_modpath("moomoo_mapgen").."/layout.lua")
 local path=minetest.get_modpath("moomoo_mapgen")
 local R=dofile(path.."/resources.lua")
+local U=dofile(path.."/underground.lua")
 dofile(path.."/bush.lua")
 local C={}
 local names={air="air",stone="mcl_core:stone",dirt="mcl_core:dirt",grass="mcl_core:dirt_with_grass",
@@ -11,6 +12,7 @@ local names={air="air",stone="mcl_core:stone",dirt="mcl_core:dirt",grass="mcl_co
     water="mcl_core:water_source",bedrock="mcl_core:bedrock",tree="mcl_core:tree",
     leaves="mcl_core:leaves",spruce="mcl_core:sprucetree",needles="mcl_core:spruceleaves",
     iron="mcl_core:stone_with_iron",gold="mcl_core:stone_with_gold",coal="mcl_core:stone_with_coal",
+    diamond="mcl_core:stone_with_diamond",
     cactus="mcl_core:cactus",bush="moomoo_mapgen:fruit_bush"}
 minetest.register_on_mods_loaded(function()
     for k,v in pairs(names) do
@@ -29,16 +31,15 @@ end
 local function generate(vm,data,data2,emin,emax,area,minp,maxp)
     for z=minp.z,maxp.z do for x=minp.x,maxp.x do
         local b,h,w=M.column(x,z)
+        local caves=U.column(M,x,z,h,w)
         local top=b=="snow" and C.snowy or b=="desert" and C.sand or w and C.sand or C.grass
         for y=minp.y,maxp.y do
             local c=C.air
             if b=="outside" then
                 if y<=0 then c=C.water end
-            elseif y<=-24 then c=C.bedrock
-            elseif y<h-3 then
-                c=C.stone
-                local r=M.hash(x+y*31,z-y*19,8)
-                if r<0.012 then c=C.coal elseif r<0.018 then c=C.iron elseif r<0.020 then c=C.gold end
+            elseif y<=U.floor then c=C.bedrock
+            elseif U.is_cave(caves,y,h,w) then c=C.air
+            elseif y<h-3 then c=C[U.ore(M,x,y,z)]
             elseif y<h then c=(b=="desert" or w) and C.sandstone or C.dirt
             elseif y==h then c=top
             elseif w and y<=w then c=C.water end
@@ -50,6 +51,7 @@ local function generate(vm,data,data2,emin,emax,area,minp,maxp)
         if not M.inside(x,z) then return end
         local b,h,w=M.column(x,z)
         if w or y<=h then return end
+        if U.is_cave(U.column(M,x,z,h,w),h,h,w) then return end
         local i=area:index(x,y,z)
         if replace or data[i]==C.air then data[i]=c;data2[i]=0 end
     end

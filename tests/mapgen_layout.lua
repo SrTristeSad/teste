@@ -29,3 +29,32 @@ for gz=-38,38 do for gx=-38,38 do
 end end
 for _,k in ipairs({"tree","rock","bush","cactus"}) do assert(counts[k] and counts[k]>0,k) end
 print("Layout and resource plan checks passed")
+
+local U=dofile("mods/moomoo_mapgen/underground.lua")
+local ore_counts={}
+local caves=0
+for x=-240,240,3 do for z=-240,240,5 do
+    local b,h,w=M.column(x,z)
+    local intervals=U.column(M,x,z,h,w)
+    assert(not U.is_cave(intervals,U.floor,h,w))
+    for y=-63,0 do
+        if U.is_cave(intervals,y,h,w) then
+            caves=caves+1
+            if w then assert(y<=h-5,"water cap opened") end
+        else
+            local ore=U.ore(M,x,y,z)
+            ore_counts[ore]=(ore_counts[ore] or 0)+1
+            if ore=="diamond" then assert(y<=-44) end
+            if ore=="gold" then assert(y<=-24) end
+        end
+    end
+end end
+assert(caves>1000)
+for _,ore in ipairs({"coal","iron","gold","diamond"}) do assert((ore_counts[ore] or 0)>0,ore) end
+local mouths=0
+for x=-208,-200 do for z=-117,-107 do
+    local b,h,w=M.column(x,z)
+    if U.is_cave(U.column(M,x,z,h,w),h,h,w) then mouths=mouths+1 end
+end end
+assert(mouths>0,"no surface entrance")
+print("Underground cave and ore checks passed")
